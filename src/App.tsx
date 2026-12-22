@@ -6,19 +6,24 @@ import Meaning from "./components/Meaning";
 import Community from "./components/Community";
 import Newsletter from "./components/Newsletter";
 import Footer from "./components/Footer";
+import CartCheckout from "./components/CartCheckout";
+import { CartProvider } from "./cart/CartProvider";
 
 function App() {
   return (
-    <div className="min-h-screen">
-      <Header />
-      <Hero />
-      <About />
-      <Products />
-      <Meaning />
-      <Community />
-      <Newsletter />
-      <Footer />
-    </div>
+    <CartProvider>
+      <div className="min-h-screen">
+        <Header />
+        <Hero />
+        <About />
+        <Products />
+        <Meaning />
+        <Community />
+        <Newsletter />
+        <Footer />
+        <CartCheckout />
+      </div>
+    </CartProvider>
   );
 }
 

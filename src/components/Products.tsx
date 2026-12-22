@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { ShoppingCart, Heart, Eye, Star } from "lucide-react";
 import IMAGES from "../assets/Images";
+import { storeProducts } from "../data/products";
+import { useCart } from "../cart/useCart";
+
+interface ProductDetails {
+  image: string;
+  rating: number;
+  reviews: number;
+  badge: string | null;
+  colors: string[];
+}
 
 const Products = () => {
   const [activeCategory, setActiveCategory] = useState("all");
+  const { addItem, items, setCartOpen } = useCart();
 
   const categories = [
     { id: "all", name: "All Products" },
@@ -13,80 +24,54 @@ const Products = () => {
     { id: "limited", name: "Limited Edition" },
   ];
 
-  const products = [
-    {
-      id: 1,
-      name: "Ma Se Kind Classic Tee",
-      category: "tshirts",
-      price: "R290",
-      originalPrice: null,
+  const productDetails: Record<number, ProductDetails> = {
+    1: {
       image: IMAGES.foldedTshirtWhite,
       rating: 4.8,
       reviews: 24,
       badge: "Bestseller",
       colors: ["Black", "White", "Grey"],
     },
-    {
-      id: 2,
-      name: "Ma Se Kind Classic Hoodie",
-      category: "hoodies",
-      price: "R390",
-      originalPrice: null,
+    2: {
       image: IMAGES.hoodieBlackFront,
       rating: 5.0,
       reviews: 12,
       badge: null,
       colors: ["Black", "Gold"],
     },
-    {
-      id: 3,
-      name: "Ma Se Kind Classic Cap",
-      category: "caps",
-      price: "R150",
-      originalPrice: null,
+    3: {
       image: IMAGES.capBlack,
       rating: 4.9,
       reviews: 18,
       badge: "New",
       colors: ["Black", "White"],
     },
-    {
-      id: 4,
-      name: "MSK Kiddie Tee",
-      category: "tshirts",
-      price: "R190",
-      originalPrice: null,
+    4: {
       image: IMAGES.foldedTshirtBlack,
       rating: 4.7,
       reviews: 31,
       badge: null,
       colors: ["Black", "White", "Grey", "Navy"],
     },
-    {
-      id: 5,
-      name: "Sweater Collection",
-      category: "limited",
-      price: "R249",
-      originalPrice: "R299",
+    5: {
       image: IMAGES.sweaterBlack,
       rating: 4.6,
       reviews: 15,
       badge: "New",
       colors: ["Black", "White", "Grey"],
     },
-    {
-      id: 6,
-      name: "Founder's Edition Tee",
-      category: "limited",
-      price: "R499",
-      originalPrice: null,
+    6: {
       image: "/api/placeholder/300/300",
       rating: 4.9,
       reviews: 8,
       badge: "Exclusive",
       colors: ["Black", "White"],
     },
-  ];
+  };
+  const products = storeProducts.map((product) => ({
+    ...product,
+    ...productDetails[product.id],
+  }));
 
   const filteredProducts =
     activeCategory === "all"
@@ -182,7 +167,15 @@ const Products = () => {
 
                 {/* Quick Add to Cart */}
                 <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <button className="w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2">
+                  <button
+                    type="button"
+                    disabled={items.some(
+                      (item) =>
+                        item.productId === product.id && item.quantity >= 10,
+                    )}
+                    onClick={() => addItem(product.id)}
+                    className="w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
                     <ShoppingCart className="w-5 h-5" />
                     <span>Quick Add</span>
                   </button>
@@ -232,15 +225,24 @@ const Products = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <span className="text-2xl font-black text-black">
-                      {product.price}
+                      R{product.priceZar.toFixed(2)}
                     </span>
-                    {product.originalPrice && (
+                    {product.originalPriceZar && (
                       <span className="text-lg text-gray-500 line-through">
-                        {product.originalPrice}
+                        R{product.originalPriceZar.toFixed(2)}
                       </span>
                     )}
                   </div>
-                  <button className="bg-black text-white p-2 rounded-lg hover:bg-gray-800 transition-colors">
+                  <button
+                    type="button"
+                    disabled={items.some(
+                      (item) =>
+                        item.productId === product.id && item.quantity >= 10,
+                    )}
+                    onClick={() => addItem(product.id)}
+                    className="bg-black text-white p-2 rounded-lg hover:bg-gray-800 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                    aria-label={`Add ${product.name} to cart`}
+                  >
                     <ShoppingCart className="w-5 h-5" />
                   </button>
                 </div>
@@ -249,10 +251,14 @@ const Products = () => {
           ))}
         </div>
 
-        {/* View All Button */}
+        {/* View Cart Button */}
         <div className="text-center mt-12">
-          <button className="bg-black text-white px-8 py-4 font-bold text-lg hover:bg-gray-800 transition-colors rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1">
-            VIEW ALL PRODUCTS
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="bg-black text-white px-8 py-4 font-bold text-lg hover:bg-gray-800 transition-colors rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+          >
+            VIEW CART
           </button>
         </div>
       </div>
