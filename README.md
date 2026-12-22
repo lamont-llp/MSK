@@ -1,10 +1,10 @@
 # MSK Project
 
-A modern React TypeScript application built with Vite and Tailwind CSS.
+A React TypeScript storefront built with Vite and Tailwind CSS, with PayFast hosted checkout.
 
 ## 🚀 Project Overview
 
-This is a React TypeScript project that uses Vite as the build tool and Tailwind CSS for styling. The project follows modern development practices with TypeScript for type safety and includes essential development tools and configurations.
+The storefront supports a basic cart for the listed products and starts payments through PayFast. Product prices are recalculated by the serverless checkout endpoint; the browser never supplies the amount to charge.
 
 ## 🛠️ Tech Stack
 
@@ -27,17 +27,36 @@ This is a React TypeScript project that uses Vite as the build tool and Tailwind
    ```bash
    pnpm install
    ```
-3. Start the development server:
+3. Configure the environment variables described below in Vercel.
+4. Start the local Vercel development server (the Vite-only `pnpm dev` command does not run API functions):
    ```bash
-   pnpm dev
+   vercel dev
    ```
 
-The application will be available at `http://localhost:5173`.
+The Vercel CLI is required for local API functions. Configure a public HTTPS URL (for example, a Vercel preview URL) so PayFast can return to the storefront.
+
+## PayFast configuration
+
+Set these environment variables in Vercel and in the local environment used by `vercel dev`:
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PAYFAST_MERCHANT_ID` | Yes | PayFast merchant ID |
+| `PAYFAST_MERCHANT_KEY` | Yes | PayFast merchant key |
+| `PAYFAST_PASSPHRASE` | No | The passphrase configured in the PayFast account |
+| `PAYFAST_SANDBOX` | No | `true` (default) uses sandbox; set to `false` for live payments |
+| `PUBLIC_SITE_URL` | Yes | Public HTTPS base URL for this storefront, without a path or trailing slash |
+
+Keep the passphrase in server-side environment configuration; never put it in a `VITE_` variable. The checkout uses PayFast's hosted payment page, so card details are not collected by this application.
+
+The return page only reports that the customer returned from PayFast; it does not prove that payment succeeded. This initial integration does not persist orders or process Instant Transaction Notifications (ITNs). Verify payment in PayFast before fulfilling orders, and implement server-side ITN validation plus durable order tracking before enabling automatic fulfillment in production.
 
 ## 🏗️ Project Structure
 
 ```
 project/
+├── api/
+│   └── checkout.ts    # Validates cart and signs PayFast checkout requests
 ├── src/
 │   ├── components/     # React components
 │   ├── assets/         # Static assets

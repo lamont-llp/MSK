@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Menu, X, ShoppingBag, User } from "lucide-react";
 import IMAGES from "../assets/Images";
+import { useCart } from "../cart/useCart";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { itemCount, setCartOpen } = useCart();
 
   return (
     <header className="bg-black text-white sticky top-0 z-50 border-b border-gray-800">
@@ -55,10 +57,15 @@ const Header = () => {
             <button className="hover:text-gray-300 transition-colors">
               <User className="w-5 h-5" />
             </button>
-            <button className="hover:text-gray-300 transition-colors relative">
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="hover:text-gray-300 transition-colors relative"
+              aria-label={`Open cart, ${itemCount} items`}
+            >
               <ShoppingBag className="w-5 h-5" />
               <span className="absolute -top-2 -right-2 bg-white text-black text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                0
+                {itemCount}
               </span>
             </button>
           </div>
@@ -116,10 +123,15 @@ const Header = () => {
                 <button className="hover:text-gray-300 transition-colors">
                   <User className="w-5 h-5" />
                 </button>
-                <button className="hover:text-gray-300 transition-colors relative">
+                <button
+                  type="button"
+                  onClick={() => setCartOpen(true)}
+                  className="hover:text-gray-300 transition-colors relative"
+                  aria-label={`Open cart, ${itemCount} items`}
+                >
                   <ShoppingBag className="w-5 h-5" />
                   <span className="absolute -top-2 -right-2 bg-white text-black text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                    0
+                    {itemCount}
                   </span>
                 </button>
               </div>
